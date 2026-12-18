@@ -31,4 +31,10 @@ public class EnemyMover : MonoBehaviour
         if ((transform.position - target).sqrMagnitude < 0.000001f)
             nextPoint++;
     }
+
+public void SetRoute(Transform route)
+{
+    waypoints = route;
 }
+}
+
