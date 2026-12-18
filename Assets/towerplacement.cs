@@ -29,6 +29,7 @@ public class TowerPlacement : MonoBehaviour
 
     private void Update()
     {
+        if (!WaveSpawner.CanBuild) return;
         Vector2 mouse;
 #if ENABLE_INPUT_SYSTEM
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
@@ -40,6 +41,7 @@ public class TowerPlacement : MonoBehaviour
         return;
 #endif
         if (mouse.x < 142f && mouse.y > Screen.height - 74f) return;
+        if (mouse.x > Screen.width - 230f && mouse.y > Screen.height - 84f) return;
         if (gold < ArcherCost) return;
 
         Ray ray = boardCamera.ScreenPointToRay(mouse);
