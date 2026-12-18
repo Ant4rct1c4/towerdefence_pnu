@@ -30,22 +30,8 @@ public class TowerAttack : MonoBehaviour
 
         if (target == null) return;
         nextShot = Time.time + cooldown;
-
-        if (kind == TowerKind.Mage)
-        {
-            Vector2 center = target.transform.position;
-            for (int i = enemies.Count - 1; i >= 0; i--)
-            {
-                EnemyMover enemy = enemies[i];
-                if (enemy == null) continue;
-                Vector2 offset = (Vector2)enemy.transform.position - center;
-                if (offset.sqrMagnitude <= 1f) enemy.TakeDamage(damage);
-            }
-        }
-        else
-        {
-            if (kind == TowerKind.Freezer) target.ApplySlow(1.4f);
-            target.TakeDamage(damage);
-        }
+        ShotPool pool = ShotPool.Instance;
+        if (pool == null || !pool.TryFire(transform.position, target, kind, damage))
+            ShotPool.ResolveImpact(target, target.transform.position, kind, damage);
     }
 }

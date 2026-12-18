@@ -37,6 +37,41 @@ public class TowerPlacement : MonoBehaviour
 
     public void AddGold(int amount) { gold += amount; }
 
+    public bool PlaceStressTowers(int count)
+    {
+        if (ground == null || grassTile == null || prefabs == null) return false;
+        foreach (TowerAttack prefab in prefabs)
+            if (prefab == null) return false;
+
+        var nearRoad = new List<Vector3Int>();
+        var other = new List<Vector3Int>();
+        foreach (Vector3Int cell in ground.cellBounds.allPositionsWithin)
+        {
+            if (ground.GetTile(cell) != grassTile || occupied.Contains(cell)) continue;
+            if (IsRoad(cell + Vector3Int.left) || IsRoad(cell + Vector3Int.right) ||
+                IsRoad(cell + Vector3Int.up) || IsRoad(cell + Vector3Int.down))
+                nearRoad.Add(cell);
+            else other.Add(cell);
+        }
+
+        nearRoad.AddRange(other);
+        if (nearRoad.Count < count) return false;
+        for (int i = 0; i < count; i++) Place(nearRoad[i], prefabs[i % prefabs.Length]);
+        return true;
+    }
+
+    private bool IsRoad(Vector3Int cell)
+    {
+        TileBase tile = ground.GetTile(cell);
+        return tile != null && tile != grassTile;
+    }
+
+    private void Place(Vector3Int cell, TowerAttack prefab)
+    {
+        Instantiate(prefab, ground.GetCellCenterWorld(cell), Quaternion.identity);
+        occupied.Add(cell);
+    }
+
     private void Update()
     {
         if (!WaveSpawner.CanBuild) return;
@@ -51,7 +86,7 @@ public class TowerPlacement : MonoBehaviour
         return;
 #endif
         if (mouse.x < 154f && mouse.y > Screen.height - 214f) return;
-        if (mouse.x > Screen.width - 230f && mouse.y > Screen.height - 84f) return;
+        if (mouse.x > Screen.width - 230f && mouse.y > Screen.height - 120f) return;
         if (prefabs[selected] == null || gold < costs[selected]) return;
 
         Ray ray = boardCamera.ScreenPointToRay(mouse);
@@ -60,8 +95,7 @@ public class TowerPlacement : MonoBehaviour
         Vector3Int cell = ground.WorldToCell(ray.GetPoint(distance));
         if (ground.GetTile(cell) != grassTile || occupied.Contains(cell)) return;
 
-        Instantiate(prefabs[selected], ground.GetCellCenterWorld(cell), Quaternion.identity);
-        occupied.Add(cell);
+        Place(cell, prefabs[selected]);
         gold -= costs[selected];
     }
 

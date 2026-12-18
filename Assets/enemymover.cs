@@ -16,7 +16,10 @@ public class EnemyMover : MonoBehaviour
     private int nextPoint;
     private bool finished;
     private float slowUntil;
+    private System.Action<EnemyMover> returnToPool;
     public float DistanceTravelled { get; private set; }
+    public int SpawnVersion { get; private set; }
+    public bool IsAlive => isActiveAndEnabled && !finished;
 
     private void OnEnable()
     {
@@ -24,6 +27,7 @@ public class EnemyMover : MonoBehaviour
         finished = false;
         slowUntil = 0f;
         DistanceTravelled = 0f;
+        SpawnVersion++;
         active.Add(this);
     }
 
@@ -35,6 +39,12 @@ public class EnemyMover : MonoBehaviour
         if (route != null && route.childCount > 0)
             transform.position = route.GetChild(0).position;
         nextPoint = 1;
+    }
+
+    public void PrepareForSpawn(Transform route, System.Action<EnemyMover> recycle)
+    {
+        SetRoute(route);
+        returnToPool = recycle;
     }
 
     private void Start()
@@ -70,13 +80,13 @@ public class EnemyMover : MonoBehaviour
 
     public void ApplySlow(float duration)
     {
-        if (!finished && !immuneToSlow)
+        if (IsAlive && !immuneToSlow)
             slowUntil = Mathf.Max(slowUntil, Time.time + duration);
     }
 
     public void TakeDamage(int amount)
     {
-        if (finished) return;
+        if (!IsAlive) return;
         health -= amount;
         if (health > 0) return;
         TowerPlacement builder = FindFirstObjectByType<TowerPlacement>();
@@ -88,6 +98,7 @@ public class EnemyMover : MonoBehaviour
     {
         finished = true;
         active.Remove(this);
-        Destroy(gameObject);
+        if (returnToPool != null) returnToPool(this);
+        else Destroy(gameObject);
     }
 }
