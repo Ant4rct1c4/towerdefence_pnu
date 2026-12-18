@@ -107,3 +107,5 @@ MonoBehaviour:
   waypoints: {fileID: 0}
   speed: 2.75
   maxHealth: 38
+  killReward: 60
+  immuneToSlow: 1

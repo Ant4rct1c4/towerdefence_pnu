@@ -657,8 +657,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaveSpawner
   goblinPrefab: {fileID: 399547402460597122, guid: ee3c942d49775c54e972fafc84e52216, type: 3}
+  orcPrefab: {fileID: 399547402460597122, guid: 74e9a738d923fee45ac1d9b119fa15c6, type: 3}
+  ghostPrefab: {fileID: 399547402460597122, guid: 3e9e77e8b4120c543b3705c8f91f9874, type: 3}
   waypoints: {fileID: 1533909552}
   spawnInterval: 1
+  totalRounds: 10
 --- !u!4 &1410454420
 Transform:
   m_ObjectHideFlags: 0
