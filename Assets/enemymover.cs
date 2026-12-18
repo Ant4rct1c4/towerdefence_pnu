@@ -62,7 +62,10 @@ public class EnemyMover : MonoBehaviour
         {
             nextPoint++;
             if (nextPoint == waypoints.childCount)
+            {
+                BaseHealth.Instance?.TakeHit();
                 Finish();
+            }
         }
     }
 
